@@ -68,8 +68,16 @@ class HealthCompatibilityChecker:
     def _get_health_report(self, product_identifier: str) -> Optional[Dict]:
         """Get health analysis report from Supabase"""
         try:
-            # Try to find by FSSAI first
+            # Try to find by FSSAI first (try both string and numeric)
             result = self.supabase.table('health_analysis_reports').select('*').eq('fssai_license', product_identifier).execute()
+
+            # If no results and product_identifier looks like a number, try numeric search
+            if not result.data and product_identifier.isdigit():
+                try:
+                    numeric_id = int(product_identifier)
+                    result = self.supabase.table('health_analysis_reports').select('*').eq('fssai_license', numeric_id).execute()
+                except ValueError:
+                    pass
 
             if not result.data:
                 # Try to find by batch ID
