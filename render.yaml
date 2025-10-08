@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: agent3
+    runtime: docker
+    plan: starter
+    buildCommand: docker build -t agent3 .
+    startCommand: docker run -p $PORT:8000 agent3
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
